@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestionale Surfcasting FIPSAS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; padding-bottom: 40px; font-size: 14px; }
+    nav { background: #064e3b; color: #fff; padding: 12px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 7px 11px; font-size: 12px; font-weight: 600; transition: opacity 0.15s; }
+    button:active { opacity: 0.8; }
+    .btn-nav { background: #065f46; color: #fff; }
+    .btn-nav.active { background: #10b981; color: #064e3b; font-weight: 800; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber.active { background: #fbbf24; color: #78350f; font-weight: 800; }
+    .btn-slate { background: #334155; color: #fff; }
+    .btn-slate.active { background: #94a3b8; color: #0f172a; font-weight: 800; }
+    .btn-primary { background: #047857; color: #fff; font-weight: 700; }
+    .btn-danger { background: #e11d48; color: #fff; font-weight: 700; }
+    .btn-sub { background: #e2e8f0; color: #1e293b; }
+    .btn-sub.active { background: #d1fae5; color: #065f46; font-weight: 700; border: 1px solid #10b981; }
+    main { max-width: 1100px; margin: 0 auto; padding: 12px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card { background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    h2 { font-size: 17px; color: #064e3b; margin-bottom: 12px; }
+    h3 { font-size: 15px; color: #064e3b; margin-bottom: 10px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+    input, select { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; font-size: 14px; background: #fff; }
+    input:focus, select:focus { outline: none; border-color: #047857; }
+    .prizes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .prize-card { background: #fff; padding: 12px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid #059669; }
+    .prize-card.amber { border-left-color: #f59e0b; }
+    .prize-card.purple { border-left-color: #9333ea; }
+    .prize-card.rose { border-left-color: #e11d48; }
+    .prize-title { font-size: 11px; font-weight: 700; color: #64748b; }
+    .prize-val { font-size: 13px; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .photo-item { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; background: #f8fafc; margin-bottom: 10px; }
+    .photo-item img { max-height: 220px; display: block; margin: 8px auto; border-radius: 6px; border: 1px solid #cbd5e1; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; background: #f8fafc; }
+    .fipsas-border { border: 4px double #14532d; padding: 16px; background: #fff; margin-bottom: 16px; }
+    .print-table th, .print-table td { border: 1px solid #1e293b; padding: 5px; font-size: 12px; }
+    .legend { margin-top: 8px; padding: 6px; border: 1px solid #1e293b; font-size: 10px; line-height: 1.4; }
+    .badge-status { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .badge-status.ok { background: #d1fae5; color: #065f46; }
+    .atleta-box { max-width: 440px; margin: 0 auto; }
+    .atleta-box label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; margin: 10px 0 4px; color: #475569; }
+    .pin-input { text-align: center; font-size: 20px; font-family: monospace; font-weight: 700; letter-spacing: 3px; border: 2px solid #cbd5e1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; }
+      main { max-width: 100%; padding: 0; }
+      .fipsas-border { page-break-after: always; margin-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="no-print">
+    <div class="nav-inner">
+      <div class="brand">🎣 Surfcasting FIPSAS</div>
+      <div class="nav-btns">
+        <button id="btn-giudice" class="btn-nav active" onclick="switchTab('giudice')">📸 Foto (<span id="badge-attesa">0</span>)</button>
+        <button id="btn-classifiche" class="btn-nav" onclick="switchTab('classifiche')">🏆 Classifiche</button>
+        <button id="btn-stampa" class="btn-nav" onclick="switchTab('stampa')">🖨️ Foglio PDF</button>
+        <button id="btn-atleta" class="btn-amber" onclick="switchTab('atleta')">📱 Atleta</button>
+        <button id="btn-config" class="btn-slate" onclick="switchTab('config')">⚙️ Config</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 1. CONVALIDA FOTO GIUDICE -->
+    <section id="tab-giudice" class="tab-content active">
+      <div class="card">
+        <h2>📸 Foto in Arrivo dalla Spiaggia</h2>
+        <div id="lista-foto-attesa"></div>
+      </div>
+
+      <div class="card">
+        <h3>✍️ Inserimento Manuale Rapido</h3>
+        <form onsubmit="aggiungiCatturaManuale(event)" class="grid-form">
+          <select id="manual-atleta" required></select>
+          <select id="manual-specie" required></select>
+          <input type="number" step="0.5" min="1" id="manual-cm" required placeholder="Cm (es. 24)">
+          <button type="submit" class="btn-primary">+ Aggiungi</button>
+        </form>
+        <div id="ultime-validate" style="margin-top: 14px;"></div>
+      </div>
+    </section>
+
+    <!-- 2. CLASSIFICHE & PREMI SPECIALI -->
+    <section id="tab-classifiche" class="tab-content">
+      <div class="prizes-grid">
+        <div class="prize-card">
+          <div class="prize-title">🏅 PIÙ PREDE</div>
+          <div id="premio-num-prede" class="prize-val">-</div>
+        </div>
+        <div class="prize-card amber">
+          <div class="prize-title">📏 PREDA GRANDE</div>
+          <div id="premio-preda-grande" class="prize-val">-</div>
+        </div>
+        <div class="prize-card purple">
+          <div class="prize-title">🐡 SOMMA TRACINE</div>
+          <div id="premio-tracine" class="prize-val">-</div>
+        </div>
+        <div class="prize-card rose">
+          <div class="prize-title">🦈 SERRA GRANDE</div>
+          <div id="premio-serra" class="prize-val">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          <button id="sub-fipsas" class="btn-sub active" onclick="renderClassifica('fipsas')">Generale FIPSAS</button>
+          <button id="sub-prede" class="btn-sub" onclick="renderClassifica('prede')">N° Prede</button>
+          <button id="sub-bigfish" class="btn-sub" onclick="renderClassifica('bigfish')">Preda Grande</button>
+          <button id="sub-tracine" class="btn-sub" onclick="renderClassifica('tracine')">Somma Tracine</button>
+          <button id="sub-serra" class="btn-sub" onclick="renderClassifica('serra')">Pesce Serra</button>
+        </div>
+        <div id="box-classifica" style="overflow-x:auto;"></div>
+      </div>
+    </section>
+
+    <!-- 3. FOGLIO UFFICIALE STAMPA / PDF -->
+    <section id="tab-stampa" class="tab-content">
+      <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:#475569;">Pronto per stampa o esportazione PDF</span>
+        <button onclick="window.print()" class="btn-primary">🖨️ Stampa / PDF</button>
+      </div>
+
+      <div class="fipsas-border">
+        <div style="font-size:12px; margin-bottom:10px; line-height:1.5;">
+          <div><b>Manifestazione:</b> <span class="lbl-manifestazione"></span></div>
+          <div><b>Campo di Gara:</b> <span class="lbl-campo"></span></div>
+          <div><b>Data:</b> <span class="lbl-data"></span></div>
+          <div><b>Società Organizzatrice:</b> <span class="lbl-societa"></span></div>
+        </div>
+        <h2 class="text-center" style="margin-bottom:8px;">Classifica Progressiva</h2>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th class="text-center">Class</th>
+              <th>Concorrente</th>
+              <th>Società</th>
+              <th class="text-center">Prede</th>
+              <th class="text-right">Punteggio</th>
+              <th class="text-center">Bonus</th>
+              <th class="text-center">Pen. Tot.</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-stampa-classifica"></tbody>
+        </table>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:16px; font-size:12px;">
+          <div style="font-style:italic; display:flex; align-items:flex-end;" class="lbl-messaggio"></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; text-align:center; font-weight:700;">
+            <div>Direttore di Gara<div style="border:1px solid #1e293b; height:32px; margin-top:4px;"></div></div>
+            <div>Giudice di Gara<div style="border:1px solid #1e293b; height:32px; margin-top:4px;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fipsas-border">
+        <h2 class="text-center" style="font-size:15px; margin-bottom:8px;">Tabella Prede - Atleta / Società / Prede (specie - cm)</h2>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th class="text-center">P.</th>
+              <th>ATLETA</th>
+              <th>SOCIETÀ</th>
+              <th class="text-center">N. PREDE</th>
+              <th>PREDE (Sigla + cm)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-stampa-prede"></tbody>
+        </table>
+        <div class="legend">
+          <b>LEGENDA:</b> N=Orata | M=Mormora | G=Grongo | O=Ombrina | SU=Sughero | MI=Mirro | GR=Grugnitore | T=Tracina | B=Boga | ME=Menola | S=Sarago | SA=Salpa | OC=Occhiata | SE=Serra | X=Spigola | L=Leccia S. | SR=Serpe | R=Razza
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VISTA ATLETA SPIAGGIA -->
+    <section id="tab-atleta" class="tab-content">
+      <div class="card atleta-box">
+        <h2 class="text-center" style="color:#b45309;">📱 Invio Cattura Live</h2>
+        <label>Il tuo PIN Gara</label>
+        <input type="tel" id="atleta-pin" maxlength="4" placeholder="Es. 1001" class="pin-input">
+
+        <label>Specie (Opzionale)</label>
+        <select id="atleta-specie"></select>
+
+        <label>Scatta Foto sul Righello</label>
+        <input type="file" id="atleta-foto" accept="image/*" capture="environment">
+
+        <button onclick="inviaFotoAtleta()" class="btn-amber" style="width:100%; padding:12px; font-size:14px; margin-top:14px;">
+          📤 Invia Cattura al Giudice
+        </button>
+        <div id="esito-invio" class="text-center" style="margin-top:10px; font-weight:700;"></div>
+      </div>
+    </section>
+
+    <!-- 5. CONFIGURAZIONE & CLOUD -->
+    <section id="tab-config" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">☁️ 1. Collega Supabase (Cloud Live)</h3>
+          <span id="cloud-status" class="badge-status">Modalità Locale (Offline)</span>
+        </div>
+        <p style="font-size:12px; color:#64748b; margin-bottom:10px;">Inserisci URL e Anon Key del tuo progetto Supabase per sincronizzare giudice e atleti in tempo reale. Se lasci vuoto, i dati vengono salvati sul dispositivo.</p>
+        <div class="grid-form" style="margin-bottom:10px;">
+          <input type="text" id="sb-url" placeholder="https://xyz.supabase.co">
+          <input type="text" id="sb-key" placeholder="Supabase Anon Key">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onclick="salvaSupabase()" class="btn-slate">Connetti Cloud</button>
+          <button onclick="disconnettiSupabase()" class="btn-sub">Usa Solo Locale</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 2. Dati Manifestazione</h3>
+        <div class="grid-form" style="margin-bottom:10px;">
+          <input type="text" id="cfg-manifestazione" placeholder="Nome Manifestazione">
+          <input type="text" id="cfg-campo" placeholder="Campo di Gara">
+          <input type="date" id="cfg-data">
+          <input type="text" id="cfg-societa" placeholder="Società Organizzatrice">
+          <input type="text" id="cfg-messaggio" placeholder="Nota in calce (es. Omologata FIPSAS)">
+        </div>
+        <button onclick="salvaInfoGara()" class="btn-primary">Salva Intestazione</button>
+      </div>
+
+      <div class="card">
+        <h3>👥 3. Gestione Atleti</h3>
+        <form onsubmit="aggiungiAtleta(event)" class="grid-form" style="margin-bottom:12px;">
+          <input type="text" id="new-pin" maxlength="4" required placeholder="PIN (es. 1001)">
+          <input type="text" id="new-nome" required placeholder="Cognome Nome">
+          <input type="text" id="new-societa" required placeholder="Società">
+          <button type="submit" class="btn-primary">+ Aggiungi Atleta</button>
+        </form>
+        <div id="lista-atleti-config"></div>
+      </div>
+
+      <div class="card">
+        <button onclick="resetGara()" class="btn-danger">🗑️ Azzera Dati Gara</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SPECIE = {
+      N: 'Orata', M: 'Mormora', G: 'Grongo', O: 'Ombrina', SU: 'Sughero',
+      MI: 'Mirro', GR: 'Grugnitore', T: 'Tracina', B: 'Boga', ME: 'Menola',
+      S: 'Sarago', SA: 'Salpa', OC: 'Occhiata', SE: 'Serra', X: 'Spigola',
+      L: 'Leccia S.', SR: 'Serpe', R: 'Razza'
+    };
+
+    let sbConfig = JSON.parse(localStorage.getItem('surf_sb')) || { url: '', key: '' };
+    let pollTimer = null;
+
+    let state = JSON.parse(localStorage.getItem('surf_app')) || {
+      info: {
+        manifestazione: 'Trofeo Surfcasting Alsium',
+        campo: 'Litorale',
+        data: new Date().toISOString().slice(0, 10),
+        societa: 'ASD Alsium',
+        messaggio: ''
+      },
+      atleti: [
+        { id: '1', pin: '1001', nome: 'ROSSI MARIO', societa: 'ASD ALSIUM' },
+        { id: '2', pin: '1002', nome: 'BIANCHI LUCA', societa: 'ASD ALSIUM' }
+      ],
+      catture: []
+    };
+
+    function saveLocal() {
+      localStorage.setItem('surf_app', JSON.stringify(state));
+    }
+
+    // Client REST Supabase leggero senza dipendenze esterne
+    const sb = {
+      get active() { return Boolean(sbConfig.url && sbConfig.key); },
+      headers(extra = {}) {
+        return {
+          'apikey': sbConfig.key,
+          'Authorization': 'Bearer ' + sbConfig.key,
+          'Content-Type': 'application/json',
+          ...extra
+        };
+      },
+      async select(table, query = 'select=*') {
+        const res = await fetch(`${sbConfig.url}/rest/v1/${table}?${query}`, { headers: this.headers() });
+        if (!res.ok) throw new Error(await res.text());
+        return res.json();
+      },
+      async insert(table, rows) {
+        const res = await fetch(`${sbConfig.url}/rest/v1/${table}`, {
+          method: 'POST',
+          headers: this.headers({ 'Prefer': 'return=representation' }),
+          body: JSON.stringify(rows)
+        });
+        if (!res.ok) throw new Error(await res.text());
+        return res.json();
+      },
+      async update(table, id, patch) {
+        const res = await fetch(`${sbConfig.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: this.headers(),
+          body: JSON.stringify(patch)
+        });
+        if (!res.ok) throw new Error(await res.text());
+      },
+      async remove(table, id) {
+        const res = await fetch(`${sbConfig.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: this.headers()
+        });
+        if (!res.ok) throw new Error(await res.text());
+      },
+      async upload(bucket, path, file) {
+        const res = await fetch(`${sbConfig.url}/storage/v1/object/${bucket}/${path}`, {
+          method: 'POST',
+          headers: {
+            'apikey': sbConfig.key,
+            'Authorization': 'Bearer ' + sbConfig.key,
+            'Content-Type': file.type || 'image/jpeg'
+          },
+          body: file
+        });
+        if (!res.ok) throw new Error(await res.text());
+        return `${sbConfig.url}/storage/v1/object/public/${bucket}/${path}`;
+      }
+    };
+
+    async function syncFromSupabase() {
+      if (!sb.active) return;
+      try {
+        const [atleti, catture] = await Promise.all([
+          sb.select('atleti', 'select=*&order=pin.asc'),
+          sb.select('catture', 'select=*&order=created_at.desc')
+        ]);
+        state.atleti = atleti;
+        state.catture = catture;
+        saveLocal();
+        renderAll();
+        const st = document.getElementById('cloud-status');
+        st.textContent = '🟢 Connesso a Supabase';
+        st.classList.add('ok');
+      } catch (err) {
+        const st = document.getElementById('cloud-status');
+        st.textContent = '🔴 Errore Connessione';
+        st.classList.remove('ok');
+      }
+    }
+
+    function salvaSupabase() {
+      const url = document.getElementById('sb-url').value.trim().replace(/\/$/, '');
+      const key = document.getElementById('sb-key').value.trim();
+      if (!url || !key) return alert('Inserisci sia Project URL che Anon Key!');
+      sbConfig = { url, key };
+      localStorage.setItem('surf_sb', JSON.stringify(sbConfig));
+      syncFromSupabase();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(syncFromSupabase, 5000);
+      alert('Configurazione Supabase salvata!');
+    }
+
+    function disconnettiSupabase() {
+      sbConfig = { url: '', key: '' };
+      localStorage.removeItem('surf_sb');
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById('sb-url').value = '';
+      document.getElementById('sb-key').value = '';
+      const st = document.getElementById('cloud-status');
+      st.textContent = 'Modalità Locale (Offline)';
+      st.classList.remove('ok');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('btn-' + tab);
+      if (activeBtn) activeBtn.classList.add('active');
+      if (tab === 'classifiche') renderClassifica('fipsas');
+      if (tab === 'stampa') renderStampa();
+    }
+
+    function calcolaPuntiFipsas(cm) {
+      return Math.round(cm * cm);
+    }
+
+    function getClassificaData() {
+      const valid = state.catture.filter(c => c.stato === 'validata');
+      return state.atleti.map(a => {
+        const mie = valid.filter(c => String(c.atleta_id) === String(a.id));
+        const punteggio = mie.reduce((sum, c) => sum + calcolaPuntiFipsas(Number(c.cm)), 0);
+        const maxCm = mie.length ? Math.max(...mie.map(c => Number(c.cm))) : 0;
+        const tracineCm = mie.filter(c => c.specie === 'T').reduce((s, c) => s + Number(c.cm), 0);
+        const serraMax = mie.filter(c => c.specie === 'SE').reduce((m, c) => Math.max(m, Number(c.cm)), 0);
+        return { ...a, mie, numPrede: mie.length, punteggio, maxCm, tracineCm, serraMax };
+      });
+    }
+
+    function renderClassifica(tipo = 'fipsas') {
+      document.querySelectorAll('.btn-sub').forEach(b => b.classList.remove('active'));
+      const sub = document.getElementById('sub-' + tipo);
+      if (sub) sub.classList.add('active');
+
+      let data = getClassificaData();
+      if (tipo === 'fipsas') data.sort((a, b) => b.punteggio - a.punteggio || b.numPrede - a.numPrede);
+      if (tipo === 'prede') data.sort((a, b) => b.numPrede - a.numPrede || b.punteggio - a.punteggio);
+      if (tipo === 'bigfish') data.sort((a, b) => b.maxCm - a.maxCm);
+      if (tipo === 'tracine') data.sort((a, b) => b.tracineCm - a.tracineCm);
+      if (tipo === 'serra') data.sort((a, b) => b.serraMax - a.serraMax);
+
+      document.getElementById('box-classifica').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Atleta</th>
+              <th>Società</th>
+              <th class="text-center">Prede</th>
+              <th class="text-right">Punti FIPSAS</th>
+              <th class="text-right">Max Cm</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.map((r, i) => `
+              <tr>
+                <td><b>${i + 1}</b></td>
+                <td><b>${r.nome}</b></td>
+                <td style="color:#64748b;">${r.societa}</td>
+                <td class="text-center">${r.numPrede}</td>
+                <td class="text-right" style="color:#065f46; font-weight:700;">${r.punteggio}</td>
+                <td class="text-right">${r.maxCm ? r.maxCm + ' cm' : '-'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderStampa() {
+      document.querySelectorAll('.lbl-manifestazione').forEach(e => e.textContent = state.info.manifestazione);
+      document.querySelectorAll('.lbl-campo').forEach(e => e.textContent = state.info.campo);
+      document.querySelectorAll('.lbl-data').forEach(e => e.textContent = state.info.data);
+      document.querySelectorAll('.lbl-societa').forEach(e => e.textContent = state.info.societa);
+      document.querySelectorAll('.lbl-messaggio').forEach(e => e.textContent = state.info.messaggio);
+
+      const data = getClassificaData().sort((a, b) => b.punteggio - a.punteggio || b.numPrede - a.numPrede);
+      document.getElementById('tbody-stampa-classifica').innerHTML = data.map((r, i) => `
+        <tr>
+          <td class="text-center"><b>${i + 1}</b></td>
+          <td><b>${r.nome}</b></td>
+          <td>${r.societa}</td>
+          <td class="text-center">${r.numPrede}</td>
+          <td class="text-right"><b>${r.punteggio}</b></td>
+          <td class="text-center">0</td>
+          <td class="text-center"><b>${i + 1}</b></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tbody-stampa-prede').innerHTML = data.map((r, i) => `
+        <tr>
+          <td class="text-center">${i + 1}</td>
+          <td><b>${r.nome}</b></td>
+          <td>${r.societa}</td>
+          <td class="text-center">${r.numPrede}</td>
+          <td>${r.mie.map(c => `${c.specie}-${c.cm}`).join(', ') || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      const optSpecie = Object.entries(SPECIE).map(([k, v]) => `<option value="${k}">${k} - ${v}</option>`).join('');
+      document.getElementById('manual-specie').innerHTML = optSpecie;
+      document.getElementById('atleta-specie').innerHTML = optSpecie;
+
+      document.getElementById('manual-atleta').innerHTML = state.atleti.map(a => `<option value="${a.id}">${a.pin} - ${a.nome}</option>`).join('');
+
+      document.getElementById('lista-atleti-config').innerHTML = state.atleti.map(a => `
+        <div class="row-between">
+          <span><b>PIN ${a.pin}</b> - ${a.nome} (${a.societa})</span>
+          <button onclick="eliminaAtleta('${a.id}')" class="btn-danger" style="padding:4px 8px;">Elimina</button>
+        </div>
+      `).join('');
+
+      const attesa = state.catture.filter(c => c.stato === 'in_attesa');
+      document.getElementById('badge-attesa').textContent = attesa.length;
+      document.getElementById('lista-foto-attesa').innerHTML = attesa.length ? attesa.map(c => {
+        const atl = state.atleti.find(a => String(a.id) === String(c.atleta_id)) || { nome: 'Sconosciuto', pin: '????' };
+        return `
+          <div class="photo-item">
+            <div style="font-weight:700;">${atl.nome} (PIN ${atl.pin})</div>
+            ${c.foto_url ? `<img src="${c.foto_url}" alt="Cattura">` : ''}
+            <div class="grid-form" style="margin:8px 0;">
+              <select id="val-specie-${c.id}">
+                ${Object.entries(SPECIE).map(([k, v]) => `<option value="${k}" ${k === c.specie ? 'selected' : ''}>${k} - ${v}</option>`).join('')}
+              </select>
+              <input type="number" step="0.5" id="val-cm-${c.id}" placeholder="Cm misurati">
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button onclick="valida('${c.id}')" class="btn-primary" style="flex:1;">✅ Convalida</button>
+              <button onclick="rifiuta('${c.id}')" class="btn-danger">❌ Rifiuta</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div style="font-size:12px; color:#94a3b8;">Nessuna foto in attesa di convalida.</div>';
+
+      const validate = state.catture.filter(c => c.stato === 'validata');
+      document.getElementById('ultime-validate').innerHTML = validate.slice(0, 12).map(c => {
+        const atl = state.atleti.find(a => String(a.id) === String(c.atleta_id)) || { nome: '?' };
+        return `
+          <div class="row-between" style="font-size:12px;">
+            <span><b>${atl.nome}</b>: ${SPECIE[c.specie] || c.specie} (${c.cm} cm) — <b>${calcolaPuntiFipsas(Number(c.cm))} pt</b></span>
+            <button onclick="elimina('${c.id}')" class="btn-danger" style="padding:3px 7px;">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      const data = getClassificaData();
+      const topPrede = [...data].sort((a, b) => b.numPrede - a.numPrede)[0];
+      const topBig = [...data].sort((a, b) => b.maxCm - a.maxCm)[0];
+      const topTracina = [...data].sort((a, b) => b.tracineCm - a.tracineCm)[0];
+      const topSerra = [...data].sort((a, b) => b.serraMax - a.serraMax)[0];
+
+      document.getElementById('premio-num-prede').textContent = topPrede && topPrede.numPrede ? `${topPrede.nome} (${topPrede.numPrede})` : '-';
+      document.getElementById('premio-preda-grande').textContent = topBig && topBig.maxCm ? `${topBig.nome} (${topBig.maxCm} cm)` : '-';
+      document.getElementById('premio-tracine').textContent = topTracina && topTracina.tracineCm ? `${topTracina.nome} (${topTracina.tracineCm} cm)` : '-';
+      document.getElementById('premio-serra').textContent = topSerra && topSerra.serraMax ? `${topSerra.nome} (${topSerra.serraMax} cm)` : '-';
+    }
+
+    async function valida(id) {
+      const specie = document.getElementById(`val-specie-${id}`).value;
+      const cm = Number(document.getElementById(`val-cm-${id}`).value);
+      if (!cm || cm <= 0) return alert('Inserisci i centimetri validi!');
+      if (sb.active) {
+        await sb.update('catture', id, { specie, cm, stato: 'validata' });
+        await syncFromSupabase();
+      } else {
+        const c = state.catture.find(x => String(x.id) === String(id));
+        if (c) { c.specie = specie; c.cm = cm; c.stato = 'validata'; }
+        saveLocal();
+        renderAll();
+      }
+    }
+
+    async function rifiuta(id) {
+      if (sb.active) {
+        await sb.update('catture', id, { stato: 'rifiutata' });
+        await syncFromSupabase();
+      } else {
+        const c = state.catture.find(x => String(x.id) === String(id));
+        if (c) c.stato = 'rifiutata';
+        saveLocal();
+        renderAll();
+      }
+    }
+
+    async function elimina(id) {
+      if (sb.active) {
+        await sb.remove('catture', id);
+        await syncFromSupabase();
+      } else {
+        state.catture = state.catture.filter(x => String(x.id) !== String(id));
+        saveLocal();
+        renderAll();
+      }
+    }
+
+    async function aggiungiCatturaManuale(e) {
+      e.preventDefault();
+      const atleta_id = document.getElementById('manual-atleta').value;
+      const specie = document.getElementById('manual-specie').value;
+      const cm = Number(document.getElementById('manual-cm').value);
+      if (sb.active) {
+        await sb.insert('catture', [{ atleta_id, specie, cm, stato: 'validata' }]);
+        await syncFromSupabase();
+      } else {
+        state.catture.unshift({ id: Date.now().toString(), atleta_id, specie, cm, stato: 'validata' });
+        saveLocal();
+        renderAll();
+      }
+      document.getElementById('manual-cm').value = '';
+    }
+
+    async function aggiungiAtleta(e) {
+      e.preventDefault();
+      const pin = document.getElementById('new-pin').value.trim();
+      const nome = document.getElementById('new-nome').value.trim().toUpperCase();
+      const societa = document.getElementById('new-societa').value.trim().toUpperCase();
+      if (sb.active) {
+        await sb.insert('atleti', [{ pin, nome, societa }]);
+        await syncFromSupabase();
+      } else {
+        state.atleti.push({ id: Date.now().toString(), pin, nome, societa });
+        saveLocal();
+        renderAll();
+      }
+      e.target.reset();
+    }
+
+    async function eliminaAtleta(id) {
+      if (sb.active) {
+        await sb.remove('atleti', id);
+        await syncFromSupabase();
+      } else {
+        state.atleti = state.atleti.filter(a => String(a.id) !== String(id));
+        saveLocal();
+        renderAll();
+      }
+    }
+
+    function salvaInfoGara() {
+      state.info = {
+        manifestazione: document.getElementById('cfg-manifestazione').value,
+        campo: document.getElementById('cfg-campo').value,
+        data: document.getElementById('cfg-data').value,
+        societa: document.getElementById('cfg-societa').value,
+        messaggio: document.getElementById('cfg-messaggio').value
+      };
+      saveLocal();
+      alert('Intestazione salvata!');
+    }
+
+    function resetGara() {
+      if (confirm('Vuoi davvero cancellare tutti i dati locali della gara?')) {
+        localStorage.removeItem('surf_app');
+        location.reload();
+      }
+    }
+
+    async function inviaFotoAtleta() {
+      const pin = document.getElementById('atleta-pin').value.trim();
+      const specie = document.getElementById('atleta-specie').value || 'M';
+      const file = document.getElementById('atleta-foto').files[0];
+      const esito = document.getElementById('esito-invio');
+      const atleta = state.atleti.find(a => String(a.pin) === String(pin));
+      if (!atleta) { esito.style.color = '#e11d48'; return esito.textContent = '❌ PIN errato'; }
+      if (!file) { esito.style.color = '#e11d48'; return esito.textContent = '❌ Scatta o seleziona una foto'; }
+      esito.style.color = '#d97706';
+      esito.textContent = '⏳ Invio in corso...';
+
+      if (sb.active) {
+        try {
+          const name = `${pin}_${Date.now()}.jpg`;
+          const publicUrl = await sb.upload('catture-live', name, file);
+          await sb.insert('catture', [{ atleta_id: atleta.id, specie, foto_url: publicUrl, stato: 'in_attesa' }]);
+          await syncFromSupabase();
+          document.getElementById('atleta-foto').value = '';
+          esito.style.color = '#059669';
+          esito.textContent = '✅ Foto inviata al Giudice!';
+        } catch (err) {
+          esito.style.color = '#e11d48';
+          esito.textContent = '❌ Errore invio Cloud';
+        }
+      } else {
+        const r = new FileReader();
+        r.onload = () => {
+          state.catture.unshift({
+            id: Date.now().toString(),
+            atleta_id: atleta.id,
+            specie,
+            cm: 0,
+            foto_url: r.result,
+            stato: 'in_attesa'
+          });
+          saveLocal();
+          renderAll();
+          document.getElementById('atleta-foto').value = '';
+          esito.style.color = '#059669';
+          esito.textContent = '✅ Foto inviata (Locale)!';
+        };
+        r.readAsDataURL(file);
+      }
+    }
+
+    function init() {
+      document.getElementById('cfg-manifestazione').value = state.info.manifestazione;
+      document.getElementById('cfg-campo').value = state.info.campo;
+      document.getElementById('cfg-data').value = state.info.data;
+      document.getElementById('cfg-societa').value = state.info.societa;
+      document.getElementById('cfg-messaggio').value = state.info.messaggio;
+      document.getElementById('sb-url').value = sbConfig.url || '';
+      document.getElementById('sb-key').value = sbConfig.key || '';
+      renderAll();
+      if (sb.active) {
+        syncFromSupabase();
+        pollTimer = setInterval(syncFromSupabase, 5000);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
